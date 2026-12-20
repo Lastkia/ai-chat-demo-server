@@ -53,5 +53,3 @@ app.post('/api/embed', async (req, res) => {
   })
   res.status(upstream.status).json(await upstream.json())
 })
-
-app.listen(3001, () => console.log('http://localhost:3001'))
