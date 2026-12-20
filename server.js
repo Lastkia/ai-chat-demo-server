@@ -1,11 +1,27 @@
 import 'dotenv/config'
+import compression from 'compression'
 import express from 'express'
 import cors from 'cors'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 
 const app = express()
 
 const PORT = process.env.PORT || 3001
-app.listen(PORT, () => console.log(`http://localhost:${PORT}`))
+const here = path.dirname(fileURLToPath(import.meta.url))
+const dist = path.join(here, '../ai-chat/dist')
+
+app.use(compression({
+  filter: (req, res) => {
+    if (req.path.startsWith('/api')) return false   // API / SSE 不压
+    return compression.filter(req, res)
+  },
+}))
+app.use(express.static(dist))
+app.use((req, res, next) => {
+  if (req.method !== 'GET' || req.path.startsWith('/api')) return next()
+  res.sendFile(path.join(dist, 'index.html'))
+})
 
 app.use(cors())
  // 正式上线
@@ -53,3 +69,5 @@ app.post('/api/embed', async (req, res) => {
   })
   res.status(upstream.status).json(await upstream.json())
 })
+
+app.listen(PORT, () => console.log(`http://localhost:${PORT}`))
