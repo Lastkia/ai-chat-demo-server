@@ -3,6 +3,10 @@ import express from 'express'
 import cors from 'cors'
 
 const app = express()
+
+const PORT = process.env.PORT || 3001
+app.listen(PORT, () => console.log(`http://localhost:${PORT}`))
+
 app.use(cors())
  // 正式上线
 // app.use(cors({ origin: 'https://你的域名' }))
